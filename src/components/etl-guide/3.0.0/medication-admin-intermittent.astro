@@ -65,6 +65,14 @@
           <li>• <strong>Continuous:</strong> a lactated Ringer's order with a dose of 100 mL/hr and no defined volume to be given.</li>
         </ul>
       </div>
+      <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-sm mt-2">
+        <p class="text-yellow-300 font-semibold mb-2">Extended or "continuous" antibiotic infusions (e.g. beta-lactams) are intermittent</p>
+        <ul class="space-y-2">
+          <li>• Map them to <code class="bg-white/20 px-1 rounded">medication_admin_intermittent</code> when the order is a prescribed total dose, even if it is given over a long infusion or a full 24 hours. The deciding feature is that the drug has a defined quantity to be given, not that it runs on a pump.</li>
+          <li>• <strong>Intermittent:</strong> penicillin G 6 million units given over 24 hours, with no routine rate titration. Record the total quantity in <code class="bg-white/20 px-1 rounded">med_dose</code> (units).</li>
+          <li>• This follows the same rule as IV fluids: a rate alone does not make a row continuous.</li>
+        </ul>
+      </div>
     </div>
 
     <!-- Step 5 - Standardize med_dose_unit -->
