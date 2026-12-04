@@ -94,6 +94,15 @@
         <p>If the raw dose is in mL, convert using the concentration in <code class="bg-white/20 px-1 rounded">med_name</code>: "ACETAMINOPHEN 160 MG/5 ML" given as 10 mL → <code class="bg-white/20 px-1 rounded">acetaminophen</code>, <code class="bg-white/20 px-1 rounded">med_dose = 320</code>, <code class="bg-white/20 px-1 rounded">med_dose_unit = mg</code>.</p>
       </div>
       <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-xs mt-2">
+        <p class="text-yellow-300 font-semibold mb-2">Doses charted as a count (tablet, film, packet, patch, puff):</p>
+        <ul class="space-y-2">
+          <li>• <strong>Convert, do not keep the count:</strong> a count is not a <code class="bg-white/20 px-1 rounded">med_dose_unit</code>, and keeping it mixes counts with mg within one category. Part of your ETL is deciding, product by product, what one tablet, film, packet, patch or puff equals in the category's unit. Do not drop these rows. No shared conversion table is needed; each site works out its own.</li>
+          <li>• <strong>Single drug:</strong> one potassium chloride tablet is 20 mEq, so one tablet given → <code class="bg-white/20 px-1 rounded">potassium_chloride</code>, <code class="bg-white/20 px-1 rounded">med_dose = 20</code>, <code class="bg-white/20 px-1 rounded">med_dose_unit = meq</code>.</li>
+          <li>• <strong>Combination:</strong> one row per ingredient (see Step 6). One puff of budesonide-formoterol 160 mcg-4.5 mcg/actuation → one row with budesonide <code class="bg-white/20 px-1 rounded">med_dose = 160</code> mcg and a second row with formoterol <code class="bg-white/20 px-1 rounded">med_dose = 4.5</code> mcg.</li>
+          <li>• <strong>Part of a unit:</strong> multiply by the fraction given, e.g. a half tablet is half the tablet's strength.</li>
+        </ul>
+      </div>
+      <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-xs mt-2">
         <p class="text-yellow-300 font-semibold mb-2">Accepted dose units:</p>
         <ul class="space-y-2">
           <li>• <strong>Listed unit:</strong> the mCIDE lists one <code class="bg-white/20 px-1 rounded">med_dose_unit</code> for each <code class="bg-white/20 px-1 rounded">med_category</code>, for example <code class="bg-white/20 px-1 rounded">mcg/min</code> for <code class="bg-white/20 px-1 rounded">epinephrine</code> and <code class="bg-white/20 px-1 rounded">mg/kg/hr</code> for <code class="bg-white/20 px-1 rounded">ketamine</code>.</li>
