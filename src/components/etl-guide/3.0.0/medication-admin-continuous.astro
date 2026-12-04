@@ -66,6 +66,13 @@
         </ul>
       </div>
       <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-sm mt-2">
+        <p class="text-yellow-300 font-semibold mb-2">CRRT dialysate and replacement fluids stay out of the medication tables</p>
+        <ul class="space-y-2">
+          <li>• Do not map dialysate or replacement fluid charted on the MAR to any <code class="bg-white/20 px-1 rounded">med_category</code>, including <code class="bg-white/20 px-1 rounded">sodium_bicarbonate</code> or the nearest fluid. Drop these rows from <code class="bg-white/20 px-1 rounded">medication_admin_continuous</code>.</li>
+          <li>• Forcing them into a product double counts that drug. Their bath content and rates belong in <code class="bg-white/20 px-1 rounded">renal_replacement_therapy</code> and their volume in <code class="bg-white/20 px-1 rounded">input</code>.</li>
+        </ul>
+      </div>
+      <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-sm mt-2">
         <p class="text-yellow-300 font-semibold mb-2">Extended or "continuous" antibiotic infusions (e.g. beta-lactams) are intermittent</p>
         <ul class="space-y-2">
           <li>• Map them to <code class="bg-white/20 px-1 rounded">medication_admin_intermittent</code> when the order is a prescribed total dose, even if it is given over a long infusion or a full 24 hours. The deciding feature is that the drug has a defined quantity to be given, not that it runs on a pump.</li>
