@@ -157,6 +157,14 @@
         </div>
         <p class="mt-2 text-gray-300">Both rows keep the full raw string in <code class="bg-white/20 px-1 rounded">med_name</code> and the same <code class="bg-white/20 px-1 rounded">admin_dttm</code>, so they can be traced back to one infusion.</p>
       </div>
+      <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-xs mt-2">
+        <p class="text-yellow-300 font-semibold mb-2">Multi-drug chemotherapy bags: split one row per drug</p>
+        <ul class="space-y-2">
+          <li>• A regimen hung as one bag (e.g. cisplatin-cyclophosphamide-etoposide, doxorubicin-etoposide-vincristine) follows rule 3: one row per drug that has a <code class="bg-white/20 px-1 rounded">med_category</code>, each with its own dose. Do not file the bag under its first-listed drug, which hides the others.</li>
+          <li>• The keep-together list is not extended for oncology regimens, because the number of combinations could grow without limit.</li>
+          <li>• A drug with no <code class="bg-white/20 px-1 rounded">med_category</code> in the CSV gets no row. A bag whose drugs have none produces no rows.</li>
+        </ul>
+      </div>
       <div class="bg-white/10 p-3 rounded-lg text-xs mt-2">
         <p class="text-blue-300 font-semibold mb-2">Unit Conversion (mL → the category's med_dose_unit):</p>
         <p>If the raw rate is in mL/hr, convert each row using the concentration of <em>that row's</em> ingredient in <code class="bg-white/20 px-1 rounded">med_name</code> (see Step 5). In the example, fentanyl at 2 mcg/mL running at 8 mL/hr is 16 mcg/hr.</p>
