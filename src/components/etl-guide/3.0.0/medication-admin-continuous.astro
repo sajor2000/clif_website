@@ -141,6 +141,13 @@
           <li>• <strong>Combination split into ingredients (rule 3):</strong> each row carries its own ingredient's dose, in that category's <code class="bg-white/20 px-1 rounded">med_dose_unit</code>.</li>
         </ul>
       </div>
+      <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-sm mb-3">
+        <p class="text-yellow-300 font-semibold mb-2">What goes in rx_norm_code?</p>
+        <ul class="space-y-2 text-xs">
+          <li>• <strong>Combination with its own category (rule 1):</strong> use the RxNorm ingredient code of the <strong>first drug named in the mCIDE <code class="bg-white/20 px-1 rounded">med_category</code></strong>, the same drug that sets <code class="bg-white/20 px-1 rounded">med_dose</code>. For <code class="bg-white/20 px-1 rounded">piperacillin_tazobactam</code> that is piperacillin's code, not tazobactam's.</li>
+          <li>• <strong>Combination split into ingredients (rule 3):</strong> each row carries its own ingredient's code.</li>
+        </ul>
+      </div>
       <div class="bg-white/10 p-3 rounded-lg text-xs">
         <p class="text-green-300 font-semibold mb-2">Example: "BUPIVACAINE 0.125%-FENTANYL 2 MCG/ML EPIDURAL INFUSION" running at 8 mL/hr</p>
         <p class="mb-2">There is no bupivacaine_fentanyl category, so it becomes two rows:</p>
