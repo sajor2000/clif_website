@@ -170,6 +170,7 @@ This table has exactly the same schema as [`medication_admin_continuous`](#medic
 **Notes**:
 - Continuous medications are included in this table when given as boluses.
 - The `med_dose_unit` constraint is per-category — sites cannot mix units within a single `med_category`.
+- `med_group` is a work in progress. `cms_sepsis_qualifying_antibiotics` is a drug list with no route rule, so topical, irrigation, lock and inhaled rows (e.g. mupirocin, bacitracin irrigation, vancomycin lock, inhaled tobramycin) can carry it. Projects that identify sepsis events should count only systemic use: `med_route_category` of `iv`, `enteral` or `im`.
 
 
 ## microbiology_culture

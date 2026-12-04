@@ -32,6 +32,13 @@
     <div>
       <h5 class="text-xl font-semibold mb-3">Step 3: Apply Mappings</h5>
       <p class="text-sm">Join the mapping files to add category columns.</p>
+      <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 text-sm mt-2">
+        <p class="text-yellow-300 font-semibold mb-2">Sepsis antibiotics: use systemic routes only</p>
+        <ul class="space-y-2">
+          <li>• <code class="bg-white/20 px-1 rounded">cms_sepsis_qualifying_antibiotics</code> is a list of drugs with no route rule, and <code class="bg-white/20 px-1 rounded">med_group</code> is still a work in progress. Topical, irrigation, lock and inhaled rows (e.g. mupirocin, bacitracin irrigation, vancomycin lock, inhaled tobramycin) can carry the group but are not sepsis exposure.</li>
+          <li>• Keep these rows in the table. Projects that identify sepsis events should count only <code class="bg-white/20 px-1 rounded">med_route_category</code> of <code class="bg-white/20 px-1 rounded">iv</code>, <code class="bg-white/20 px-1 rounded">enteral</code> or <code class="bg-white/20 px-1 rounded">im</code>, i.e. systemic use.</li>
+        </ul>
+      </div>
     </div>
 
     <!-- Step 4 -->
