@@ -100,7 +100,7 @@ jobs:
           {
             echo "docs(data-dictionary): sync DDL from the CLIF repo"
             echo
-            echo "CLIF repo 3.0 at $(git -C "$CLIF_REPO" rev-parse --short origin/3.0), main at $(git -C "$CLIF_REPO" rev-parse --short origin/main)."
+            echo "CLIF repo main at $(git -C "$CLIF_REPO" rev-parse --short origin/main)."
             echo
             git diff --cached --stat
           } > "$RUNNER_TEMP/commit-message.txt"

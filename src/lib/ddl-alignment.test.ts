@@ -164,7 +164,7 @@ describe('CLIF 3.0 Example tables, ERD and POC list', () => {
 // `npm run sync-ddl` fetches and copies the files in.
 const clifRepo = resolve(process.env.CLIF_REPO || join(root, '..', 'CLIF'));
 const DDL_SOURCES = [
-  { ref: 'origin/3.0', from: 'ddl/3.0/CLIF3.0_MYSQL_ddl.sql', to: 'src/content/v-3-0-0-ddl.sql' },
+  { ref: 'origin/main', from: 'ddl/3.0/CLIF3.0_MYSQL_ddl.sql', to: 'src/content/v-3-0-0-ddl.sql' },
   { ref: 'origin/main', from: 'ddl/2.1/CLIF2.1_MYSQL_ddl.sql', to: 'src/content/v-2-1-0-ddl.sql' },
   { ref: 'origin/main', from: 'ddl/2.0/CLIF2.0_MYSQL_ddl.sql', to: 'src/content/v-2-0-0-ddl.sql' },
 ];

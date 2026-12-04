@@ -20,7 +20,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Which CLIF repo file feeds which site file. Mirrored in src/lib/ddl-alignment.test.ts. */
 const DDL_SOURCES = [
-  { ref: 'origin/3.0', from: 'ddl/3.0/CLIF3.0_MYSQL_ddl.sql', to: 'src/content/v-3-0-0-ddl.sql' },
+  { ref: 'origin/main', from: 'ddl/3.0/CLIF3.0_MYSQL_ddl.sql', to: 'src/content/v-3-0-0-ddl.sql' },
   { ref: 'origin/main', from: 'ddl/2.1/CLIF2.1_MYSQL_ddl.sql', to: 'src/content/v-2-1-0-ddl.sql' },
   { ref: 'origin/main', from: 'ddl/2.0/CLIF2.0_MYSQL_ddl.sql', to: 'src/content/v-2-0-0-ddl.sql' },
 ];
