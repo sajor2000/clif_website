@@ -104,7 +104,7 @@ The labs table is a long form (one lab result per row) longitudinal table.
 - All lab values must be reported using the lab's *reference units* linked above in permissible values. Only the listed reference units are permissible for respective lab categories in the CLIF labs table. Sites must ensure that any raw laboratory values are converted to the reference units during the ETL process. Entries with other units must be transformed prior to loading into CLIF.
 - The `lab_value` field often has non-numeric entries that are useful to make project-specific decisions. A site may choose to keep the `lab_value` field as a character and create a new field `lab_value_numeric` that only parses the character field to extract the numeric part of the string.
 - For fluid-panel and source-specific labs, the **analyte** name is stored in `lab_category` (e.g. `ldh`, `creatinine`, `amylase`) and the fluid it was run on is captured in `lab_specimen_category` (`plasma_blood`, `pleural`, `peritoneal`, `urine`, `bal`). The same `lab_category` can therefore appear with different specimen sources and order panels — the panel is recorded in `lab_order_category`.
-- In the [lab categories mCIDE](https://github.com/clif-consortium/CLIF/blob/3.0/mCIDE/labs/clif_lab_categories.csv), an analyte that is valid for more than one panel or specimen has those values listed **slash-delimited** — `potassium` shows `bmp/poc`, `albumin` shows `lft/peritoneal_fluid_panel/pleural_fluid_panel`. The list is what the analyte *permits*, not what a given result *is*: emit one CLIF row per lab result and resolve each cell to the single applicable value. Do not create a row per slash-separated value.
+- In the [lab categories mCIDE](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/labs/clif_lab_categories.csv), an analyte that is valid for more than one panel or specimen has those values listed **slash-delimited** — `potassium` shows `bmp/poc`, `albumin` shows `lft/peritoneal_fluid_panel/pleural_fluid_panel`. The list is what the analyte *permits*, not what a given result *is*: emit one CLIF row per lab result and resolve each cell to the single applicable value. Do not create a row per slash-separated value.
 - **Point-of-care labs.** POC measurements can differ in accuracy from the central lab, so CLIF keeps them separable without a separate `lab_category` — the panel does the work. A potassium resulted off a BMP is `lab_category = potassium` with `lab_order_category = bmp`; a POC/iSTAT potassium is the same `lab_category = potassium` with `lab_order_category = poc`. A study wanting only central-lab chemistry filters on `lab_order_category`; a study wanting every potassium ignores it. Seven analytes currently permit `poc`: `bicarbonate`, `creatinine`, `glucose`, `hematocrit`, `lactate`, `potassium`, and `sodium`. Bedside capillary glucometer glucose has its own panel — `lab_category = glucose` with `lab_order_category = fingerstick` — so it stays distinguishable from analyzer POC glucose.
 - **Bicarbonate vs. CO2.** BMP bicarbonate (often reported as "CO2") is `bicarbonate` + `bmp`; HCO3⁻ off an ABG/VBG is `bicarbonate` + `blood_gas`. pCO2 maps to `pco2_arterial` / `pco2_venous`, never to `bicarbonate`. Total CO2 (tCO2, e.g. iSTAT TCO2) is not mapped.
 - **Blood specimens.** For mapping purposes, we use **`plasma_blood`** as a broad category encompassing whole blood, plasma, and serum, while recognizing that individual labs may be performed using different blood components. Sites do not need to distinguish serum from plasma from whole blood — all three map to `plasma_blood`.
@@ -146,7 +146,7 @@ The medication admin continuous table is a long-form (one medication administrat
 
 - Include combination medications when mapping medication names to respective categories. Eg. `ACETAMIN-CALCIUM-MAG-CAFFEINE ORAL` -> `acetaminophen`
 - Include trial drugs when mapping medication names to respective categories.. Eg. `ACETAMINOPHEN (IRB 140122) 325 MG ORAL TAB` -> `acetaminophen`
-- In 3.0, the `med_dose_unit` is **standardized per `med_category`** — every `med_category` in the [continuous mCIDE](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/3.0/mCIDE/medication_admin_continuous/clif_medication_admin_continuous_med_categories.csv) is tied to one dose unit (e.g. `mcg/hr` for `fentanyl`). Raw EHR rates should be converted into the category-specific unit.
+- In 3.0, the `med_dose_unit` is **standardized per `med_category`** — every `med_category` in the [continuous mCIDE](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/medication_admin_continuous/clif_medication_admin_continuous_med_categories.csv) is tied to one dose unit (e.g. `mcg/hr` for `fentanyl`). Raw EHR rates should be converted into the category-specific unit.
 - The kg-adjusted or weight-naive alternative of that unit is also accepted, so sites using it do not need to force a conversion (e.g. `mcg/kg/min` where the category lists `mcg/min`).
 - A per-pound (or any other non-kg) weight basis is not accepted: for `epinephrine`, whose listed unit is `mcg/min`, the only alternative is `mcg/kg/min`, and `mcg/lb/min` must be converted.
 
@@ -155,7 +155,7 @@ The medication admin continuous table is a long-form (one medication administrat
 
 This table captures medications administered as fixed doses at discrete time points. Examples include antibiotics, steroids, and other medications given as boluses or scheduled doses. Each row represents ONE observation for each medication administered.
 
-This table has exactly the same schema as [`medication_admin_continuous`](#medication-admin-continuous). The consortium decided to separate the medications that are administered intermittently from the continuously administered medications. In 3.0, the `med_dose_unit` is **standardized per `med_category`** — every `med_category` in the [intermittent mCIDE](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/3.0/mCIDE/medication_admin_intermittent/clif_medication_admin_intermittent_med_categories.csv) is tied to a fixed dose unit drawn from a closed set: `mg`, `g`, `mcg`, `mmol`, `ml`, `meq`, `units`, `cells`. Raw EHR doses should be converted into the category-specific unit (e.g. an `ampicillin` row charted as `2000 mg` should be ingested as `2 g`).
+This table has exactly the same schema as [`medication_admin_continuous`](#medication-admin-continuous). The consortium decided to separate the medications that are administered intermittently from the continuously administered medications. In 3.0, the `med_dose_unit` is **standardized per `med_category`** — every `med_category` in the [intermittent mCIDE](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/medication_admin_intermittent/clif_medication_admin_intermittent_med_categories.csv) is tied to a fixed dose unit drawn from a closed set: `mg`, `g`, `mcg`, `mmol`, `ml`, `meq`, `units`, `cells`. Raw EHR doses should be converted into the category-specific unit (e.g. an `ampicillin` row charted as `2000 mg` should be ingested as `2 g`).
 
 **Example**:
 
@@ -363,6 +363,29 @@ The vitals table is a long-form (one vital sign per row) longitudinal table.
 ## Alpha Tables
 
 Constructed at least partially at one site, but not yet used in a federated project. The table structure and mCIDE elements are taking shape based on real implementation experience, though the table has not yet been tested across sites. Changes remain likely as the design is validated against additional sites. **Alpha tables are never locked and can keep changing.** When an alpha table moves to beta, a new minor version is released.
+
+
+## airway
+
+The `airway` table captures airway device placements during a hospitalization — one row per airway. It tracks when each airway was placed and removed, the airway device name from the source EHR (`airway_name`), the standardized airway type it maps to (`airway_category`), the device size, and whether it is cuffed.
+
+**Notes**:
+
+- Composite key is `(hospitalization_id, airway_id)`. `airway_id` maps to the Epic LDA ID where applicable.
+- `removed_dttm` is null if the airway is still in place at the time of data extraction.
+- `airway_name` holds the device name exactly as recorded in the source EHR and is mapped to `airway_category`, following the usual CLIF `*_name` → `*_category` pattern.
+- `airway_category` is mCIDE-controlled — see [clif_airway_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/airway/clif_airway_categories.csv) for the canonical permissible values.
+- `airway_size` is the device size as recorded (e.g., 7.5 mm internal diameter for an ETT, 8 Fr for an NPA). Unit conventions follow the source EHR.
+- `is_cuffed` is 1 if the device has an inflatable cuff (typical for ETTs and most tracheostomy tubes), 0 otherwise (typical for NPA/OPA).
+
+**Example**:
+
+| hospitalization_id | airway_id | placed_dttm                   | removed_dttm                  | airway_name       | airway_category | airway_size | is_cuffed |
+|--------------------|-----------|-------------------------------|-------------------------------|-------------------|-----------------|-------------|-----------|
+| 123456             | LDA0701   | 2024-12-03 07:45:00+00:00 UTC | 2024-12-08 16:20:00+00:00 UTC | ENDOTRACHEAL TUBE | ett             | 7.5         | 1         |
+| 789012             | LDA0802   | 2024-12-04 13:00:00+00:00 UTC |                               | TRACHEOSTOMY      | trach           | 8.0         | 1         |
+| 456789             | LDA0903   | 2024-12-05 04:30:00+00:00 UTC | 2024-12-05 06:00:00+00:00 UTC | ORAL AIRWAY       | opa             | 9           | 0         |
+| 234567             | LDA1004   | 2024-12-06 22:10:00+00:00 UTC | 2024-12-07 03:45:00+00:00 UTC | NASAL TRUMPET     | npa             | 7           | 0         |
 
 
 ## chest_xray
@@ -621,7 +644,7 @@ The `model_registry` table is the registry of EHR-derived clinical scoring model
 **Notes**:
 
 - Each `model_id` row is unique. Sites should retain historical rows for retired model versions and use `is_live` to flag the active deployment(s).
-- `model_category` is the mCIDE-controlled cross-site identifier; sites map their local `model_name` to this standardized `vendor_modelname` snake_case label. See [clif_model_registry_model_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/3.0/mCIDE/model_registry/clif_model_registry_model_categories.csv) for the canonical permissible values.
+- `model_category` is the mCIDE-controlled cross-site identifier; sites map their local `model_name` to this standardized `vendor_modelname` snake_case label. See [clif_model_registry_model_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/model_registry/clif_model_registry_model_categories.csv) for the canonical permissible values.
 - Official alert thresholds are intentionally **not** a column. Threshold tiers vary by site, change over time, and are often multi-tier (green/yellow/red); they are documented as remarks in the `model_category` mCIDE entry and are otherwise managed at the project / config-file level.
 - `is_live` distinguishes models firing live alerts to clinicians from models running silently / in shadow mode.
 
@@ -727,29 +750,6 @@ The `scores` table is a long-form (one score event per row) longitudinal table t
 A planned future CLIF table that has yet to be used in a federated project. The table structure and CDE elements are in draft form. Permissible values of category variables may still need to be defined. Seeking conceptual feedback. Significant changes to all aspects of the table are possible. **Concept tables are never locked and can keep changing.**
 
 
-## airway
-
-The `airway` table captures airway device placements during a hospitalization — one row per airway. It tracks when each airway was placed and removed, the airway device name from the source EHR (`airway_name`), the standardized airway type it maps to (`airway_category`), the device size, and whether it is cuffed.
-
-**Notes**:
-
-- Composite key is `(hospitalization_id, airway_id)`. `airway_id` maps to the Epic LDA ID where applicable.
-- `removed_dttm` is null if the airway is still in place at the time of data extraction.
-- `airway_name` holds the device name exactly as recorded in the source EHR and is mapped to `airway_category`, following the usual CLIF `*_name` → `*_category` pattern.
-- `airway_category` is mCIDE-controlled — see [clif_airway_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/3.0/mCIDE/airway/clif_airway_categories.csv) for the canonical permissible values.
-- `airway_size` is the device size as recorded (e.g., 7.5 mm internal diameter for an ETT, 8 Fr for an NPA). Unit conventions follow the source EHR.
-- `is_cuffed` is 1 if the device has an inflatable cuff (typical for ETTs and most tracheostomy tubes), 0 otherwise (typical for NPA/OPA).
-
-**Example**:
-
-| hospitalization_id | airway_id | placed_dttm                   | removed_dttm                  | airway_name       | airway_category | airway_size | is_cuffed |
-|--------------------|-----------|-------------------------------|-------------------------------|-------------------|-----------------|-------------|-----------|
-| 123456             | LDA0701   | 2024-12-03 07:45:00+00:00 UTC | 2024-12-08 16:20:00+00:00 UTC | ENDOTRACHEAL TUBE | ett             | 7.5         | 1         |
-| 789012             | LDA0802   | 2024-12-04 13:00:00+00:00 UTC |                               | TRACHEOSTOMY      | trach           | 8.0         | 1         |
-| 456789             | LDA0903   | 2024-12-05 04:30:00+00:00 UTC | 2024-12-05 06:00:00+00:00 UTC | ORAL AIRWAY       | opa             | 9           | 0         |
-| 234567             | LDA1004   | 2024-12-06 22:10:00+00:00 UTC | 2024-12-07 03:45:00+00:00 UTC | NASAL TRUMPET     | npa             | 7           | 0         |
-
-
 ## drain
 
 The `drain` table captures drain placements during a hospitalization — one row per drain. It tracks when each drain was placed and removed, the standardized drain type (`drain_category`), and a free-text `anatomical_location`.
@@ -758,7 +758,7 @@ The `drain` table captures drain placements during a hospitalization — one row
 
 - Composite key is `(hospitalization_id, drain_id)`. `drain_id` maps to the Epic LDA ID where applicable.
 - `removed_dttm` is null if the drain is still in place at the time of data extraction.
-- `drain_category` is mCIDE-controlled — see [clif_drain_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/3.0/mCIDE/drain/clif_drain_categories.csv) for the canonical permissible values.
+- `drain_category` is mCIDE-controlled — see [clif_drain_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/drain/clif_drain_categories.csv) for the canonical permissible values.
 - `anatomical_location` is unstandardized free text (e.g., "right pleural", "subhepatic") because drain placement sites are too heterogeneous to enumerate.
 
 **Example**:
@@ -803,7 +803,7 @@ The `line` table captures vascular line placements during a hospitalization — 
 
 - Composite key is `(hospitalization_id, line_id)`. `line_id` maps to the Epic LDA ID where applicable.
 - `removed_dttm` is null if the line is still in place at the time of data extraction.
-- `line_category` and `line_site` are mCIDE-controlled — see [clif_line_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/3.0/mCIDE/line/clif_line_categories.csv) and [clif_line_sites.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/3.0/mCIDE/line/clif_line_sites.csv) for the canonical permissible values.
+- `line_category` and `line_site` are mCIDE-controlled — see [clif_line_categories.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/line/clif_line_categories.csv) and [clif_line_sites.csv](https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/mCIDE/line/clif_line_sites.csv) for the canonical permissible values.
 - `line_site` is optional and typically null for lines that don't have a meaningful laterality (e.g., a PIV in the antecubital fossa not coded by side).
 - `lumen_count` is optional but recommended for central lines and dialysis catheters.
 
