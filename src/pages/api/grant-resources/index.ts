@@ -11,7 +11,7 @@ import { getDb } from '../../../lib/turso';
  *   DELETE { id }                                  remove (admin)
  */
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 3 * 1024 * 1024;
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -48,9 +48,9 @@ export const POST: APIRoute = async ({ locals, request }) => {
   const mime = typeof body.mime === 'string' && body.mime ? body.mime.slice(0, 150) : 'application/octet-stream';
   const b64 = typeof body.data === 'string' ? body.data.replace(/^data:[^;]*;base64,/, '') : '';
   if (!title || !filename || !b64) return json({ error: 'A title and a file are required.' }, 400);
-  if (b64.length > (MAX_BYTES * 4) / 3 + 4) return json({ error: 'The file must be 5 MB or smaller.' }, 400);
+  if (b64.length > (MAX_BYTES * 4) / 3 + 4) return json({ error: 'The file must be 3 MB or smaller.' }, 400);
   const bytes = Uint8Array.from(Buffer.from(b64, 'base64'));
-  if (bytes.length === 0 || bytes.length > MAX_BYTES) return json({ error: 'The file must be 5 MB or smaller.' }, 400);
+  if (bytes.length === 0 || bytes.length > MAX_BYTES) return json({ error: 'The file must be 3 MB or smaller.' }, 400);
 
   const id = crypto.randomUUID();
   await getDb().execute({
