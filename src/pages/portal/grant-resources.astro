@@ -56,20 +56,33 @@ function formatSize(n: number): string {
             No documents yet.
           </div>
         ) : (
-          <ul class="space-y-3 mb-8">
-            {resources.map((r) => (
-              <li class="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-700 p-4 flex items-start justify-between gap-4">
-                <div class="min-w-0">
-                  <h2 class="font-semibold text-gray-900 dark:text-white">{r.title}</h2>
-                  {r.description && <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{r.description}</p>}
-                  <p class="text-xs text-gray-400 mt-1">{r.filename} · {formatSize(Number(r.size))} · added {new Date(r.created_at).toLocaleDateString()}</p>
-                </div>
-                <div class="flex items-center gap-3 shrink-0">
-                  <a href={`/api/grant-resources?id=${r.id}`} class="inline-flex items-center px-3 py-1.5 rounded-full border border-clif-burgundy text-clif-burgundy text-xs font-medium hover:bg-clif-burgundy/10">Download</a>
-                  {isAdmin && <button type="button" data-delete-id={r.id} class="text-xs text-red-500 hover:text-red-700 dark:text-red-400 underline">Delete</button>}
-                </div>
-              </li>
-            ))}
+          <ul class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+            {resources.map((r) => {
+              const ext = (String(r.filename).split('.').pop() || 'file').toUpperCase().slice(0, 4);
+              return (
+                <li class="group relative">
+                  <a href={`/api/grant-resources?id=${r.id}`} title={`Download ${r.filename}`} class="block">
+                    <div class="aspect-[3/4] rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm group-hover:border-clif-burgundy group-hover:shadow-md transition p-5 flex flex-col overflow-hidden">
+                      <span class="self-start text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-clif-burgundy/10 text-clif-burgundy">{ext}</span>
+                      <div class="mt-4 space-y-2" aria-hidden="true">
+                        <div class="h-2 w-3/4 rounded bg-gray-200 dark:bg-neutral-600"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-100 dark:bg-neutral-700"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-100 dark:bg-neutral-700"></div>
+                        <div class="h-1.5 w-5/6 rounded bg-gray-100 dark:bg-neutral-700"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-100 dark:bg-neutral-700"></div>
+                        <div class="h-1.5 w-2/3 rounded bg-gray-100 dark:bg-neutral-700"></div>
+                      </div>
+                      {r.description && <p class="mt-auto text-[11px] leading-snug text-gray-500 dark:text-gray-400 line-clamp-4">{r.description}</p>}
+                    </div>
+                    <h2 class="mt-2 text-sm font-medium text-gray-900 dark:text-white line-clamp-2">{r.title}</h2>
+                    <p class="text-xs text-gray-400">{formatSize(Number(r.size))} · {new Date(r.created_at).toLocaleDateString()}</p>
+                  </a>
+                  {isAdmin && (
+                    <button type="button" data-delete-id={r.id} class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus:opacity-100 text-xs px-2 py-0.5 rounded bg-white/90 dark:bg-neutral-900/90 border border-red-200 text-red-500 hover:text-red-700 transition">Delete</button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
 
