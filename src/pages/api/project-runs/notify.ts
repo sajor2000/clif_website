@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { notifyProjectRunReady } from '../../../lib/notify-project-run';
@@ -50,7 +51,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
     });
   }
 
-  const result = await notifyProjectRunReady(projectId, url.origin, { excludeUserId: user.id });
+  const result = await notifyProjectRunReady(projectId, publicOrigin(url.origin), { excludeUserId: user.id });
 
   return new Response(JSON.stringify({ sent: result.sent, error: result.error }), {
     status: result.error ? 400 : 200,

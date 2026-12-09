@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { hasRole } from '../../../lib/roles';
 import { notifyProposalOpened } from '../../../lib/notify-proposal';
@@ -22,7 +23,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
 
   // Manual sends only target members who haven't voted yet, so re-sending
   // nudges the people who still need to act without spamming those who voted.
-  const result = await notifyProposalOpened(proposalId, url.origin, { onlyNonVoters: true });
+  const result = await notifyProposalOpened(proposalId, publicOrigin(url.origin), { onlyNonVoters: true });
 
   if (result.error) {
     return new Response(JSON.stringify({ error: result.error }), {

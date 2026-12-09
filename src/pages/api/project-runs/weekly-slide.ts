@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { hourInConsortiumTz } from '../../../lib/project-run-deadline';
 import { collectWeeklyRuns, insertWeeklyRunSlide } from '../../../lib/weekly-run-slide';
@@ -37,7 +38,7 @@ export const GET: APIRoute = async ({ request, locals, url }) => {
     if (url.searchParams.get('dry') === '1') {
       return json({ success: true, dry: true, runs: await collectWeeklyRuns() });
     }
-    const outcome = await insertWeeklyRunSlide(import.meta.env.SITE || url.origin);
+    const outcome = await insertWeeklyRunSlide(publicOrigin(publicOrigin(url.origin)));
     console.log(`[weekly-slide] ${outcome.created ? 'created' : 'already had'} ${outcome.slideId} (${outcome.runs} runs)`);
     return json({ success: true, ...outcome });
   } catch (err) {

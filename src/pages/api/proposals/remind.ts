@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { sendEmail, buildProposalReminderEmail } from '../../../lib/email';
@@ -40,7 +41,7 @@ export const GET: APIRoute = async ({ request, url }) => {
 
   // Cron requests arrive on the deployment's own *.vercel.app host, which sits
   // behind Vercel auth. Links in emails must use the public site origin.
-  const votingUrl = `${import.meta.env.SITE || url.origin}/portal/voting`;
+  const votingUrl = `${publicOrigin(publicOrigin(url.origin))}/portal/voting`;
   let totalSent = 0;
   const perProposal: Array<{ id: string; title: string; sent: number }> = [];
 

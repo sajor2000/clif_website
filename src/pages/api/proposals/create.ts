@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { hasRole } from '../../../lib/roles';
@@ -43,7 +44,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
   // mail hiccup never blocks proposal creation.
   const newId = insertRes.rows[0]?.id as string | undefined;
   if (newId) {
-    notifyProposalOpened(newId, url.origin, { excludeUserId: locals.user.id }).catch(() => {});
+    notifyProposalOpened(newId, publicOrigin(url.origin), { excludeUserId: locals.user.id }).catch(() => {});
   }
 
   return new Response(JSON.stringify({ success: true }), {

@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { fanOutNotification } from '../../../lib/notifications';
@@ -61,7 +62,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
 
   const projectTitle = run.title as string;
   const deadline = (run.results_deadline as string) || null;
-  const projectUrl = `${url.origin}/portal/project-runs`;
+  const projectUrl = `${publicOrigin(publicOrigin(url.origin))}/portal/project-runs`;
 
   const sent = await fanOutNotification(
     editorIds,

@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { sendEmail, buildSiteReviewEmail } from '../../../lib/email';
@@ -60,7 +61,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
   const userName = (user.rows[0].full_name as string) || 'Team Member';
   const userEmail = user.rows[0].email as string;
 
-  const siteUrl = `${url.origin}/portal/site-details`;
+  const siteUrl = `${publicOrigin(publicOrigin(url.origin))}/portal/site-details`;
   const html = buildSiteReviewEmail(userName, siteName, siteUrl);
   const subject = `CLIF Consortium – Site details review for ${siteName}`;
 

@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { sendDeadlineReminders } from '../../../lib/project-run-reminders';
 
@@ -29,7 +30,7 @@ export const GET: APIRoute = async ({ request, url }) => {
 
   // The "View in portal" link must point at the public site even when the
   // job is triggered through a preview or a local server.
-  const result = await sendDeadlineReminders(import.meta.env.SITE || url.origin);
+  const result = await sendDeadlineReminders(publicOrigin(publicOrigin(url.origin)));
   const posted = result.reminders.filter((r) => r.posted);
   if (posted.length > 0) {
     console.log(`[deadline-reminder] posted ${posted.length} reminder(s)`, posted);

@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { sendEmail } from '../../../lib/email';
@@ -33,7 +34,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
   const userResult = await db.execute({ sql: 'SELECT full_name, email FROM users WHERE id = ?', args: [userId] });
   if (userResult.rows.length > 0) {
     const u = userResult.rows[0];
-    const portalUrl = `${url.origin}/portal`;
+    const portalUrl = `${publicOrigin(publicOrigin(url.origin))}/portal`;
     const html = `
 <!DOCTYPE html>
 <html>

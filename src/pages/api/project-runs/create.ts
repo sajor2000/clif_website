@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { announceProjectRun } from '../../../lib/notify-project-run';
@@ -223,7 +224,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
 
   // An upcoming run is announced when it launches, not now.
   if (newId && status === 'open') {
-    announceProjectRun(newId, { origin: url.origin, notifyAll: !!body.notify_all, requester: user }).catch(() => {});
+    announceProjectRun(newId, { origin: publicOrigin(url.origin), notifyAll: !!body.notify_all, requester: user }).catch(() => {});
   }
 
   return new Response(

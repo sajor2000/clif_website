@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { sendEmail, buildNewUserNotificationEmail } from '../../../lib/email';
@@ -33,7 +34,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
 
   // Notify admin of new signup (fire-and-forget, don't block the response)
   if (!locals.user.is_approved) {
-    const adminUrl = `${url.origin}/portal/admin`;
+    const adminUrl = `${publicOrigin(publicOrigin(url.origin))}/portal/admin`;
     const html = buildNewUserNotificationEmail(
       locals.user.full_name || 'Unknown',
       locals.user.email,

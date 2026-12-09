@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { notifyLosRequestOpened } from '../../../lib/notify-los-request';
@@ -109,7 +110,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
   // Email every site PI their one-click approve / decline links. Best-effort:
   // a mail failure must not fail the request itself.
   if (newId) {
-    notifyLosRequestOpened(newId, url.origin).catch((e) =>
+    notifyLosRequestOpened(newId, publicOrigin(url.origin)).catch((e) =>
       console.error('[los-requests] site PI notification failed', e),
     );
   }

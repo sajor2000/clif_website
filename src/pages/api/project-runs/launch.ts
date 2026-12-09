@@ -1,5 +1,6 @@
 export const prerender = false;
 
+import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
 import { parseProjectRunFields } from './create';
@@ -82,7 +83,7 @@ export const POST: APIRoute = async ({ locals, request, url }) => {
     return json({ error: 'This run was already launched.' }, 409);
   }
 
-  announceProjectRun(projectId, { origin: url.origin, notifyAll: !!body.notify_all, requester: user }).catch(() => {});
+  announceProjectRun(projectId, { origin: publicOrigin(url.origin), notifyAll: !!body.notify_all, requester: user }).catch(() => {});
 
   return json({ success: true });
 };
