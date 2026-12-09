@@ -4,6 +4,7 @@ export const prerender = false;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortalNav from '../../components/portal/PortalNav.astro';
 import { getDb } from '../../lib/turso';
+import { formatTimeRange, isValidTime } from '../../lib/ics';
 
 const user = Astro.locals.user;
 
@@ -65,6 +66,11 @@ function formatDate(dateStr: string): string {
     day: 'numeric',
     year: 'numeric',
   });
+}
+
+// Events with a stored start time and length can be downloaded as an invite.
+function hasInvite(event: any): boolean {
+  return isValidTime(String(event.start_time || '')) && Number(event.duration_minutes) > 0;
 }
 
 function getEventTypeColor(type: string): string {
@@ -135,9 +141,11 @@ function getEventTypeColor(type: string): string {
                       )}
                     </div>
 
-                    {event.event_time && (
+                    {hasInvite(event) ? (
+                      <p class="text-sm text-gray-600 dark:text-gray-400">{formatTimeRange(String(event.start_time), Number(event.duration_minutes))}</p>
+                    ) : event.event_time ? (
                       <p class="text-sm text-gray-600 dark:text-gray-400">{event.event_time}</p>
-                    )}
+                    ) : null}
 
                     {event.description && (
                       <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{event.description}</p>
@@ -150,8 +158,8 @@ function getEventTypeColor(type: string): string {
                     )}
                   </div>
 
-                  {(event.meeting_link || event.slides_link) && (
-                    <div class="flex-shrink-0 flex flex-col sm:flex-row gap-2">
+                  {(event.meeting_link || event.slides_link || hasInvite(event)) && (
+                    <div class="flex-shrink-0 flex flex-col sm:flex-row sm:items-start gap-2">
                       {event.meeting_link && (
                         <a
                           href={event.meeting_link as string}
@@ -164,6 +172,28 @@ function getEventTypeColor(type: string): string {
                           </svg>
                           Join
                         </a>
+                      )}
+                      {hasInvite(event) && (
+                        <details class="relative">
+                          <summary class="list-none cursor-pointer inline-flex items-center gap-2 px-4 py-2 border border-clif-burgundy/40 text-clif-burgundy text-sm font-medium rounded-lg hover:bg-clif-burgundy/5 transition-colors [&::-webkit-details-marker]:hidden">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Add to calendar
+                          </summary>
+                          <div class="absolute right-0 z-10 mt-1 w-56 rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-lg py-1 text-sm">
+                            <a href={`/api/calendar/ics?id=${event.id}&date=${event.event_date}`} class="block px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700">
+                              This meeting only
+                              <span class="block text-xs text-gray-400">{formatDate(event.event_date as string)}</span>
+                            </a>
+                            {event._isRecurring && (
+                              <a href={`/api/calendar/ics?id=${event.id}&date=${event.event_date}&series=1`} class="block px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-neutral-700">
+                                Whole weekly series
+                                <span class="block text-xs text-gray-400">Repeats every week from this date</span>
+                              </a>
+                            )}
+                          </div>
+                        </details>
                       )}
                       {event.slides_link && (
                         <a

@@ -1,6 +1,6 @@
 // Seeds two recurring portal calendar meetings:
 //   - "CLIF WG Meeting" — Thursdays (Zoom + slides deck)
-//   - "clifpy package development" — Mondays (Zoom)
+//   - "clifpy package development" — Fridays (Zoom)
 //
 // Idempotent: re-running is safe. Adds the slides_link column on the
 // calendar_events table if missing (matches the additive ALTER pattern in
@@ -10,13 +10,15 @@
 
 import { createClient } from '@libsql/client';
 
-const REQUIRED_COLUMNS = ['slides_link'];
+const REQUIRED_COLUMNS = { slides_link: 'TEXT', start_time: 'TEXT', duration_minutes: 'INTEGER' };
 
 const EVENTS = [
   {
     title: 'CLIF WG Meeting',
     weekday: 4, // Thursday (Sun=0)
     event_type: 'meeting',
+    start_time: '14:00', // US Central
+    duration_minutes: 60,
     is_recurring: 1,
     meeting_link:
       'https://uchicago.zoom.us/j/92418694599?pwd=CwS0Zu6Jao6Nw3kcQkvMOY6rFivygb.1',
@@ -25,8 +27,10 @@ const EVENTS = [
   },
   {
     title: 'clifpy package development',
-    weekday: 1, // Monday
+    weekday: 5, // Friday
     event_type: 'meeting',
+    start_time: '11:00', // US Central
+    duration_minutes: 60,
     is_recurring: 1,
     meeting_link:
       'https://uchicago.zoom.us/j/97215676968?pwd=l78Rb0IJxJepN5xYpIrkTWFEZtRUcK.1',
@@ -49,9 +53,9 @@ async function ensureColumns(db) {
     "SELECT name FROM pragma_table_info('calendar_events')"
   );
   const have = new Set(existing.rows.map((r) => r.name));
-  for (const col of REQUIRED_COLUMNS) {
+  for (const [col, type] of Object.entries(REQUIRED_COLUMNS)) {
     if (!have.has(col)) {
-      await db.execute(`ALTER TABLE calendar_events ADD COLUMN ${col} TEXT`);
+      await db.execute(`ALTER TABLE calendar_events ADD COLUMN ${col} ${type}`);
       console.log(`  + added column calendar_events.${col}`);
     }
   }
@@ -86,8 +90,8 @@ async function main() {
     }
     await db.execute({
       sql: `INSERT INTO calendar_events
-              (title, event_date, event_type, is_recurring, meeting_link, slides_link)
-            VALUES (?, ?, ?, ?, ?, ?)`,
+              (title, event_date, event_type, is_recurring, meeting_link, slides_link, start_time, duration_minutes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         ev.title,
         lastWeekdayOnOrBefore(ev.weekday),
@@ -95,6 +99,8 @@ async function main() {
         ev.is_recurring,
         ev.meeting_link,
         ev.slides_link,
+        ev.start_time,
+        ev.duration_minutes,
       ],
     });
     console.log(`  + inserted ${ev.title}`);

@@ -149,7 +149,9 @@ CREATE TABLE IF NOT EXISTS calendar_events (
   description TEXT,
   location TEXT,
   meeting_link TEXT,
-  slides_link TEXT
+  slides_link TEXT,
+  start_time TEXT,
+  duration_minutes INTEGER
 );
 
 -- Indexes
