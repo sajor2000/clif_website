@@ -37,7 +37,7 @@ export const GET: APIRoute = async ({ request, locals, url }) => {
     if (url.searchParams.get('dry') === '1') {
       return json({ success: true, dry: true, runs: await collectWeeklyRuns() });
     }
-    const outcome = await insertWeeklyRunSlide(url.origin);
+    const outcome = await insertWeeklyRunSlide(import.meta.env.SITE || url.origin);
     console.log(`[weekly-slide] ${outcome.created ? 'created' : 'already had'} ${outcome.slideId} (${outcome.runs} runs)`);
     return json({ success: true, ...outcome });
   } catch (err) {
