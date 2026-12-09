@@ -53,6 +53,12 @@ export const portalGroups: PortalGroup[] = [
           'Build a formatted author block (Vancouver / AMA) with numbered affiliations for abstracts, manuscripts, grants, and posters',
       },
       {
+        label: 'Grant Resources',
+        href: '/portal/grant-resources',
+        icon: 'document',
+        description: 'Reusable documents for grant proposals, such as the NIH foreign-component justification',
+      },
+      {
         label: 'mCIDE Surveyor',
         href: '/portal/mcide-surveyor',
         icon: 'check-circle',

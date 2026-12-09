@@ -325,6 +325,19 @@ CREATE TABLE IF NOT EXISTS pi_signatures (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Shared grant-proposal documents stored as files (admin upload, member download). See migrations/031.
+CREATE TABLE IF NOT EXISTS grant_resources (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  filename TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  data BLOB NOT NULL,
+  uploaded_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- One row per (request, site PI): created when the request is filed, decided
 -- on the tracker after sign-in. token is reserved (never emailed). See migrations/027.
 CREATE TABLE IF NOT EXISTS los_approvals (
