@@ -325,8 +325,9 @@ CREATE TABLE IF NOT EXISTS pi_signatures (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Shared grant-proposal documents stored as files (admin upload, member download). See migrations/031.
-CREATE TABLE IF NOT EXISTS grant_resources (
+-- Shared documents stored as files (admin upload, member download), with free-form tags
+-- (JSON array of lowercase strings). See migrations/031 and 032.
+CREATE TABLE IF NOT EXISTS documents (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   description TEXT,
@@ -335,6 +336,7 @@ CREATE TABLE IF NOT EXISTS grant_resources (
   size INTEGER NOT NULL,
   data BLOB NOT NULL,
   uploaded_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  tags TEXT NOT NULL DEFAULT '[]',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

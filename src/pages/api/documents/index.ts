@@ -2,12 +2,13 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { getDb } from '../../../lib/turso';
+import { normalizeTags } from '../../../lib/document-tags';
 
 /**
- * Shared grant-proposal documents stored in the database.
+ * Shared documents stored in the database, with free-form tags.
  *
  *   GET    ?id=…                                   download the file (any approved member)
- *   POST   { title, description?, filename, mime, data: <base64> }   upload (admin)
+ *   POST   { title, description?, tags?, filename, mime, data: <base64> }   upload (admin)
  *   DELETE { id }                                  remove (admin)
  */
 
@@ -23,7 +24,7 @@ const isAdmin = (l: App.Locals) => isMember(l) && l.user!.role === 'admin';
 export const GET: APIRoute = async ({ locals, url }) => {
   if (!isMember(locals)) return json({ error: 'Forbidden' }, 403);
   const id = url.searchParams.get('id') || '';
-  const res = await getDb().execute({ sql: 'SELECT filename, mime, data FROM grant_resources WHERE id = ?', args: [id] });
+  const res = await getDb().execute({ sql: 'SELECT filename, mime, data FROM documents WHERE id = ?', args: [id] });
   const row = res.rows[0];
   if (!row) return json({ error: 'Not found' }, 404);
   const raw: unknown = row.data;
@@ -45,6 +46,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
   const title = typeof body.title === 'string' ? body.title.trim().slice(0, 200) : '';
   const description = typeof body.description === 'string' ? body.description.trim().slice(0, 2000) : '';
   const filename = typeof body.filename === 'string' ? body.filename.trim().slice(0, 200) : '';
+  const tags = normalizeTags(body.tags);
   const mime = typeof body.mime === 'string' && body.mime ? body.mime.slice(0, 150) : 'application/octet-stream';
   const b64 = typeof body.data === 'string' ? body.data.replace(/^data:[^;]*;base64,/, '') : '';
   if (!title || !filename || !b64) return json({ error: 'A title and a file are required.' }, 400);
@@ -54,9 +56,9 @@ export const POST: APIRoute = async ({ locals, request }) => {
 
   const id = crypto.randomUUID();
   await getDb().execute({
-    sql: `INSERT INTO grant_resources (id, title, description, filename, mime, size, data, uploaded_by, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [id, title, description || null, filename, mime, bytes.length, bytes, locals.user!.id, new Date().toISOString()],
+    sql: `INSERT INTO documents (id, title, description, filename, mime, size, data, uploaded_by, tags, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [id, title, description || null, filename, mime, bytes.length, bytes, locals.user!.id, JSON.stringify(tags), new Date().toISOString()],
   });
   return json({ success: true, id }, 200);
 };
@@ -66,6 +68,6 @@ export const DELETE: APIRoute = async ({ locals, request }) => {
   const body = await request.json().catch(() => ({}));
   const id = typeof body.id === 'string' ? body.id : '';
   if (!id) return json({ error: 'An id is required.' }, 400);
-  await getDb().execute({ sql: 'DELETE FROM grant_resources WHERE id = ?', args: [id] });
+  await getDb().execute({ sql: 'DELETE FROM documents WHERE id = ?', args: [id] });
   return json({ success: true }, 200);
 };
