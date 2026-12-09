@@ -9,10 +9,22 @@ import { normalizeTags } from '../../../lib/document-tags';
  *
  *   GET    ?id=…                                   download the file (any approved member)
  *   POST   { title, description?, tags?, filename, mime, data: <base64> }   upload (admin)
+ *   PATCH  { id, thumb: <jpeg data URL> }          set the preview image (admin)
  *   DELETE { id }                                  remove (admin)
  */
 
 const MAX_BYTES = 3 * 1024 * 1024;
+const MAX_THUMB_BYTES = 200 * 1024;
+
+/** A JPEG data URL from the browser, or null when absent or not a small JPEG. */
+function parseThumb(v: unknown): Uint8Array | null {
+  if (typeof v !== 'string') return null;
+  const b64 = v.replace(/^data:image\/jpeg;base64,/, '');
+  if (!b64 || b64.length > (MAX_THUMB_BYTES * 4) / 3 + 4) return null;
+  const bytes = Uint8Array.from(Buffer.from(b64, 'base64'));
+  const isJpeg = bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8;
+  return isJpeg && bytes.length <= MAX_THUMB_BYTES ? bytes : null;
+}
 
 function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -56,11 +68,21 @@ export const POST: APIRoute = async ({ locals, request }) => {
 
   const id = crypto.randomUUID();
   await getDb().execute({
-    sql: `INSERT INTO documents (id, title, description, filename, mime, size, data, uploaded_by, tags, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [id, title, description || null, filename, mime, bytes.length, bytes, locals.user!.id, JSON.stringify(tags), new Date().toISOString()],
+    sql: `INSERT INTO documents (id, title, description, filename, mime, size, data, uploaded_by, tags, thumb, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [id, title, description || null, filename, mime, bytes.length, bytes, locals.user!.id, JSON.stringify(tags), parseThumb(body.thumb), new Date().toISOString()],
   });
   return json({ success: true, id }, 200);
+};
+
+export const PATCH: APIRoute = async ({ locals, request }) => {
+  if (!isAdmin(locals)) return json({ error: 'Forbidden' }, 403);
+  const body = await request.json().catch(() => ({}));
+  const id = typeof body.id === 'string' ? body.id : '';
+  const thumb = parseThumb(body.thumb);
+  if (!id || !thumb) return json({ error: 'An id and a JPEG preview of 200 KB or less are required.' }, 400);
+  await getDb().execute({ sql: 'UPDATE documents SET thumb = ? WHERE id = ?', args: [thumb, id] });
+  return json({ success: true }, 200);
 };
 
 export const DELETE: APIRoute = async ({ locals, request }) => {

@@ -13,7 +13,7 @@ let resources: any[] = [];
 let error: string | null = null;
 try {
   const res = await getDb().execute({
-    sql: 'SELECT id, title, description, filename, size, tags, created_at FROM documents ORDER BY created_at DESC',
+    sql: 'SELECT id, title, description, filename, size, tags, (thumb IS NOT NULL) AS has_thumb, created_at FROM documents ORDER BY created_at DESC',
     args: [],
   });
   resources = (res.rows as any[]).map((r) => ({ ...r, tagList: parseTags(r.tags) }));
@@ -81,24 +81,35 @@ function formatSize(n: number): string {
               return (
                 <li class="group relative doc-card" data-tags={JSON.stringify(r.tagList)} data-text={`${r.title} ${r.description || ''} ${r.filename} ${r.tagList.join(' ')}`.toLowerCase()}>
                   <a href={`/api/documents?id=${r.id}`} title={`Download ${r.filename}`} class="block">
-                    <div class="aspect-[3/4] rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm group-hover:border-clif-burgundy group-hover:shadow-md transition p-5 flex flex-col overflow-hidden">
-                      <span class="self-start text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-clif-burgundy/10 text-clif-burgundy">{ext}</span>
-                      <div class="mt-4 space-y-2" aria-hidden="true">
-                        <div class="h-2 w-3/4 rounded bg-gray-200 dark:bg-neutral-600"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-100 dark:bg-neutral-700"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-100 dark:bg-neutral-700"></div>
-                        <div class="h-1.5 w-5/6 rounded bg-gray-100 dark:bg-neutral-700"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-100 dark:bg-neutral-700"></div>
-                        <div class="h-1.5 w-2/3 rounded bg-gray-100 dark:bg-neutral-700"></div>
-                      </div>
-                      {r.description && <p class="mt-auto text-[11px] leading-snug text-gray-500 dark:text-gray-400 line-clamp-4">{r.description}</p>}
+                    <div class="relative aspect-[3/4] rounded-lg border border-gray-200 dark:border-neutral-700 bg-white shadow-sm group-hover:border-clif-burgundy group-hover:shadow-md transition overflow-hidden">
+                      {Number(r.has_thumb) ? (
+                        <img src={`/api/documents/thumb?id=${r.id}`} alt="" loading="lazy" class="w-full h-full object-cover object-top" />
+                      ) : (
+                        <div class="p-5" aria-hidden="true">
+                          <div class="mt-8 space-y-2">
+                            <div class="h-2 w-3/4 rounded bg-gray-200"></div>
+                            <div class="h-1.5 w-full rounded bg-gray-100"></div>
+                            <div class="h-1.5 w-full rounded bg-gray-100"></div>
+                            <div class="h-1.5 w-5/6 rounded bg-gray-100"></div>
+                            <div class="h-1.5 w-full rounded bg-gray-100"></div>
+                            <div class="h-1.5 w-2/3 rounded bg-gray-100"></div>
+                          </div>
+                        </div>
+                      )}
+                      <span class="absolute top-2 left-2 text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-white/90 border border-clif-burgundy/30 text-clif-burgundy">{ext}</span>
                     </div>
                     <h2 class="mt-2 text-sm font-medium text-gray-900 dark:text-white line-clamp-2">{r.title}</h2>
+                    {r.description && <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{r.description}</p>}
                     <p class="text-xs text-gray-400">{formatSize(Number(r.size))} · {new Date(r.created_at).toLocaleDateString()}</p>
                     {r.tagList.length > 0 && <p class="mt-1 flex flex-wrap gap-1">{r.tagList.map((t: string) => <span class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-neutral-700 text-[10px] text-gray-600 dark:text-gray-300">{t}</span>)}</p>}
                   </a>
                   {isAdmin && (
+                    <>
+                    {Number(r.has_thumb) === 0 && (
+                      <button type="button" data-gen-id={r.id} data-gen-name={r.filename} class="absolute top-12 left-2 text-xs px-2 py-0.5 rounded bg-white/90 border border-gray-300 text-gray-700 hover:border-clif-burgundy transition">Generate preview</button>
+                    )}
                     <button type="button" data-delete-id={r.id} class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus:opacity-100 text-xs px-2 py-0.5 rounded bg-white/90 dark:bg-neutral-900/90 border border-red-200 text-red-500 hover:text-red-700 transition">Delete</button>
+                    </>
                   )}
                 </li>
               );
@@ -179,60 +190,7 @@ function formatSize(n: number): string {
     });
   </script>
 
-  {isAdmin && (
-    <script is:inline>
-      document.addEventListener('DOMContentLoaded', function () {
-        var form = document.getElementById('gr-form');
-        var errBox = document.getElementById('gr-error');
-        var btn = document.getElementById('gr-btn');
-        function fail(msg) { errBox.textContent = msg; errBox.classList.remove('hidden'); btn.disabled = false; }
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          errBox.classList.add('hidden');
-          var file = document.getElementById('gr-file').files[0];
-          if (!file) return fail('Choose a file.');
-          if (file.size > 3 * 1024 * 1024) return fail('The file must be 3 MB or smaller.');
-          btn.disabled = true;
-          var reader = new FileReader();
-          reader.onload = async function () {
-            var res = await fetch('/api/documents', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                title: document.getElementById('gr-title').value,
-                description: document.getElementById('gr-desc').value,
-                tags: document.getElementById('gr-tags').value,
-                filename: file.name,
-                mime: file.type,
-                data: reader.result,
-              }),
-            });
-            if (res.ok) window.location.reload();
-            else fail((await res.json().catch(function () { return {}; })).error || 'Upload failed');
-          };
-          reader.readAsDataURL(file);
-        });
-        var tagsInput = document.getElementById('gr-tags');
-        document.querySelectorAll('[data-add-tag]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var t = b.getAttribute('data-add-tag');
-            var cur = tagsInput.value.split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
-            if (cur.indexOf(t) === -1) cur.push(t);
-            tagsInput.value = cur.join(', ');
-          });
-        });
-        document.querySelectorAll('[data-delete-id]').forEach(function (b) {
-          b.addEventListener('click', async function () {
-            if (!confirm('Delete this document?')) return;
-            var res = await fetch('/api/documents', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id: b.getAttribute('data-delete-id') }),
-            });
-            if (res.ok) window.location.reload();
-          });
-        });
-      });
-    </script>
-  )}
+  <script>
+    import '../../scripts/documents-admin';
+  </script>
 </BaseLayout>

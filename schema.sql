@@ -326,7 +326,7 @@ CREATE TABLE IF NOT EXISTS pi_signatures (
 );
 
 -- Shared documents stored as files (admin upload, member download), with free-form tags
--- (JSON array of lowercase strings). See migrations/031 and 032.
+-- (JSON array of lowercase strings). See migrations/031, 032 and 033.
 CREATE TABLE IF NOT EXISTS documents (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
@@ -337,6 +337,7 @@ CREATE TABLE IF NOT EXISTS documents (
   data BLOB NOT NULL,
   uploaded_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   tags TEXT NOT NULL DEFAULT '[]',
+  thumb BLOB,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
