@@ -79,8 +79,8 @@ function formatSize(n: number): string {
             {resources.map((r) => {
               const ext = (String(r.filename).split('.').pop() || 'file').toUpperCase().slice(0, 4);
               return (
-                <li class="group relative doc-card" data-tags={JSON.stringify(r.tagList)} data-text={`${r.title} ${r.description || ''} ${r.filename} ${r.tagList.join(' ')}`.toLowerCase()}>
-                  <a href={`/api/documents?id=${r.id}`} title={`Download ${r.filename}`} class="block">
+                <li class="group relative doc-card" data-doc={JSON.stringify({ id: r.id, title: r.title, description: r.description || '', filename: r.filename, size: formatSize(Number(r.size)), date: new Date(r.created_at).toLocaleDateString(), tags: r.tagList, thumb: Boolean(Number(r.has_thumb)) })} data-tags={JSON.stringify(r.tagList)} data-text={`${r.title} ${r.description || ''} ${r.filename} ${r.tagList.join(' ')}`.toLowerCase()}>
+                  <button type="button" data-open-doc title="View details" class="block w-full text-left">
                     <div class="relative aspect-[3/4] rounded-lg border border-gray-200 dark:border-neutral-700 bg-white shadow-sm group-hover:border-clif-burgundy group-hover:shadow-md transition overflow-hidden">
                       {Number(r.has_thumb) ? (
                         <img src={`/api/documents/thumb?id=${r.id}`} alt="" loading="lazy" class="w-full h-full object-cover object-top" />
@@ -102,7 +102,7 @@ function formatSize(n: number): string {
                     {r.description && <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{r.description}</p>}
                     <p class="text-xs text-gray-400">{formatSize(Number(r.size))} · {new Date(r.created_at).toLocaleDateString()}</p>
                     {r.tagList.length > 0 && <p class="mt-1 flex flex-wrap gap-1">{r.tagList.map((t: string) => <span class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-neutral-700 text-[10px] text-gray-600 dark:text-gray-300">{t}</span>)}</p>}
-                  </a>
+                  </button>
                   {isAdmin && (
                     <>
                     {Number(r.has_thumb) === 0 && (
@@ -152,8 +152,50 @@ function formatSize(n: number): string {
     </div>
   </div>
 
+
+  <dialog id="doc-dialog" class="rounded-xl p-0 w-[min(44rem,92vw)] max-h-[90vh] bg-white dark:bg-neutral-800 text-gray-900 dark:text-white shadow-2xl backdrop:bg-black/50">
+    <div class="flex flex-col sm:flex-row gap-5 p-6 overflow-y-auto max-h-[90vh]">
+      <img id="dd-thumb" alt="" class="hidden sm:block w-44 shrink-0 self-start rounded border border-gray-200 dark:border-neutral-700 bg-white" />
+      <div class="min-w-0 flex-1">
+        <h2 id="dd-title" class="text-lg font-semibold"></h2>
+        <p id="dd-meta" class="text-xs text-gray-400 mt-1"></p>
+        <p id="dd-desc" class="text-sm text-gray-700 dark:text-gray-300 mt-4 whitespace-pre-line"></p>
+        <p id="dd-tags" class="mt-4 flex flex-wrap gap-1"></p>
+        <div class="mt-6 flex items-center gap-3">
+          <a id="dd-download" href="#" class="inline-flex items-center px-4 py-2 rounded-lg bg-clif-burgundy text-white text-sm font-medium hover:bg-clif-burgundy/90">Download</a>
+          <button type="button" id="dd-close" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-neutral-600 text-sm text-gray-700 dark:text-gray-200">Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script is:inline>
     document.addEventListener('DOMContentLoaded', function () {
+      var dlg = document.getElementById('doc-dialog');
+      document.querySelectorAll('[data-open-doc]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var d = JSON.parse(btn.closest('.doc-card').getAttribute('data-doc'));
+          document.getElementById('dd-title').textContent = d.title;
+          document.getElementById('dd-meta').textContent = d.filename + ' · ' + d.size + ' · added ' + d.date;
+          document.getElementById('dd-desc').textContent = d.description || 'No description.';
+          var tags = document.getElementById('dd-tags');
+          tags.textContent = '';
+          d.tags.forEach(function (t) {
+            var s = document.createElement('span');
+            s.className = 'px-2 py-0.5 rounded bg-gray-100 dark:bg-neutral-700 text-xs text-gray-600 dark:text-gray-300';
+            s.textContent = t;
+            tags.appendChild(s);
+          });
+          var img = document.getElementById('dd-thumb');
+          if (d.thumb) { img.src = '/api/documents/thumb?id=' + d.id; img.classList.remove('hidden'); img.classList.add('sm:block'); }
+          else { img.removeAttribute('src'); img.classList.add('hidden'); img.classList.remove('sm:block'); }
+          document.getElementById('dd-download').setAttribute('href', '/api/documents?id=' + d.id);
+          dlg.showModal();
+        });
+      });
+      document.getElementById('dd-close').addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
       var cards = Array.prototype.slice.call(document.querySelectorAll('.doc-card'));
       var chips = Array.prototype.slice.call(document.querySelectorAll('[data-filter-tag]'));
       var search = document.getElementById('doc-search');

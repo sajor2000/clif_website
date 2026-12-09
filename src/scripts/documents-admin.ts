@@ -1,5 +1,5 @@
 // Admin controls for the Documents page (upload, tag picking, delete, preview generation).
-import { makeThumbnail } from '../lib/doc-thumbnail';
+import { lastThumbnailError, makeThumbnail } from '../lib/doc-thumbnail';
 
 // Admin-only controls; every element is absent for members, so this is a no-op for them.
 const form = document.getElementById('gr-form') as HTMLFormElement | null;
