@@ -53,12 +53,6 @@ export const portalGroups: PortalGroup[] = [
           'Build a formatted author block (Vancouver / AMA) with numbered affiliations for abstracts, manuscripts, grants, and posters',
       },
       {
-        label: 'Documents',
-        href: '/portal/documents',
-        icon: 'document',
-        description: 'Shared consortium files such as grant templates and SOPs, filterable by tag',
-      },
-      {
         label: 'mCIDE Surveyor',
         href: '/portal/mcide-surveyor',
         icon: 'check-circle',
@@ -81,6 +75,12 @@ export const portalGroups: PortalGroup[] = [
         href: '/portal/calendar',
         icon: 'calendar',
         description: 'Upcoming meetings, events, and Zoom links',
+      },
+      {
+        label: 'Documents',
+        href: '/portal/documents',
+        icon: 'document',
+        description: 'Shared consortium files such as grant templates and SOPs, filterable by tag',
       },
       {
         label: 'Hospital & Site Details',
