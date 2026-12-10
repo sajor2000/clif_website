@@ -112,7 +112,7 @@ export function pendingCell(r: Pick<WeeklyRunRow, 'status' | 'pending'>): string
 }
 
 /** Days of history the "completed" block covers. */
-export const COMPLETED_WINDOW_DAYS = 7;
+export const COMPLETED_WINDOW_DAYS = 14;
 const MAX_COMPLETED_ITEMS = 4;
 
 function listWithOverflow(items: string[]): string {
@@ -124,7 +124,7 @@ function listWithOverflow(items: string[]): string {
 /** The celebration block's text, or null when nothing finished this week. */
 export function completedBlockText(c: CompletedWork | undefined): string | null {
   if (!c || (c.runs.length === 0 && c.publications.length === 0)) return null;
-  const lines = [`Completed in the last ${COMPLETED_WINDOW_DAYS} days 🎉`];
+  const lines = ['Completed in the last 2 weeks 🎉'];
   if (c.runs.length > 0) lines.push(`Runs closed (${c.runs.length}): ${listWithOverflow(c.runs)}`);
   if (c.publications.length > 0) lines.push(`Published (${c.publications.length}): ${listWithOverflow(c.publications)}`);
   return lines.join('\n');
