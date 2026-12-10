@@ -65,6 +65,14 @@
           <span><strong>After discharge:</strong> If the death date occurs after <code class="bg-white/20 px-1 rounded">discharge_dttm</code>, use the death date and add midnight as the timestamp (format: <code class="bg-white/20 px-1 rounded">YYYY-MM-DD 00:00:00+00:00</code>)</span>
         </li>
       </ul>
+      <div class="bg-white/10 p-3 rounded-lg mt-3 text-sm">
+        <p class="text-yellow-300 font-semibold mb-2">Known limits of EHR death timestamps (accepted by the consortium):</p>
+        <ul class="space-y-2 text-xs">
+          <li>• <strong>Outpatient / post-discharge deaths:</strong> These usually come from a registry or linked record and often carry only a date, or an imprecise time. Still populate <code class="bg-white/20 px-1 rounded">death_dttm</code> when your EHR has it, so the presence of an out-of-hospital death is captured, even if the time is approximate.</li>
+          <li>• <strong>Brain-dead organ donors:</strong> The EHR may record the time of the brain death declaration, the time of circulatory arrest in the operating room, or neither. Use whichever your EHR stores and do not try to reconcile them.</li>
+          <li>• <strong>Source and precision vary by site:</strong> <code class="bg-white/20 px-1 rounded">death_dttm</code> may come from hospital declarations or external registries. Do not add custom logic to make it more precise, and do not leave it null just because the time is imperfect.</li>
+        </ul>
+      </div>
       <div class="bg-yellow-500/20 p-3 rounded-lg border border-yellow-400/30 mt-3 text-sm">
         <p><strong class="text-yellow-300">Note:</strong> We recommend projects use the last clinical measurement (e.g., the last vital sign) to approximate the time of in-hospital death, not <code class="bg-white/20 px-1 rounded">death_dttm</code>.</p>
       </div>
