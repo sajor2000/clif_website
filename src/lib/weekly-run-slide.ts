@@ -42,7 +42,7 @@ export interface WeeklyRunRow {
 
 /** Work that finished in the last week, shown under the table so the meeting can celebrate it. */
 export interface CompletedWork {
-  /** Closed runs, already labelled "12 · Title". */
+  /** Closed runs, already labelled "12 · Title (Requester)". */
   runs: string[];
   /** Newly published manuscripts, "Title" or "Title · Journal". */
   publications: string[];
@@ -374,9 +374,10 @@ export async function collectCompletedWork(now: Date = new Date()): Promise<Comp
   const db = getDb();
   const cutoff = daysBefore(todayInConsortiumTz(now), COMPLETED_WINDOW_DAYS);
   const runsRes = await db.execute({
-    sql: `SELECT project_number, run_number, title FROM project_runs
-          WHERE status = 'closed' AND updated_at >= ?
-          ORDER BY updated_at DESC`,
+    sql: `SELECT p.project_number, p.run_number, p.title, u.full_name AS requester
+          FROM project_runs p LEFT JOIN users u ON p.created_by = u.id
+          WHERE p.status = 'closed' AND p.updated_at >= ?
+          ORDER BY p.updated_at DESC`,
     args: [cutoff],
   });
   const msRes = await db.execute({
@@ -388,7 +389,8 @@ export async function collectCompletedWork(now: Date = new Date()): Promise<Comp
   return {
     runs: (runsRes.rows as any[]).map((r) => {
       const label = runLabel(r.project_number, r.run_number);
-      return label ? `${label} · ${r.title}` : String(r.title);
+      const text = label ? `${label} · ${r.title}` : String(r.title);
+      return r.requester ? `${text} (${r.requester})` : text;
     }),
     publications: (msRes.rows as any[])
       .filter((r) => normalizeStatus(r.status).includes('published'))
