@@ -9,6 +9,7 @@
         <li>• ADT represents the patient's <strong>physical location</strong>, NOT the patient "status"</li>
         <li>• Procedural areas and operating rooms should be mapped to <code class="bg-white/20 px-1 rounded">location_category = procedural</code></li>
         <li>• Pre/Intra/Post-procedural and OR EHR data (e.g., anesthesia flowsheet records from Vitals, Scores, Respiratory Support) are not currently represented in CLIF</li>
+        <li>• There is no guarantee that a CLIF dataset will either include periop data or exclude it. Research on immediate post-op care should be undertaken very carefully using CLIF</li>
         <li>• <code class="bg-white/20 px-1 rounded">location_type</code> represents the <strong>nursing capabilities of the unit</strong>, derived from ADT data alone — do NOT map it based on who the attending clinician or service is</li>
         <li>• <strong>New in 3.0:</strong> <code class="bg-white/20 px-1 rounded">room_id</code> and <code class="bg-white/20 px-1 rounded">bed_id</code> are free-text room and bed identifiers carried through from the source EHR for each ADT segment. No standardization across sites is required; <code class="bg-white/20 px-1 rounded">bed_id</code> is optional</li>
       </ul>
