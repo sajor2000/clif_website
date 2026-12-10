@@ -3,7 +3,7 @@ export const prerender = false;
 import { publicOrigin } from '../../../lib/site-origin';
 import type { APIRoute } from 'astro';
 import { hourInConsortiumTz } from '../../../lib/project-run-deadline';
-import { collectWeeklyRuns, insertWeeklyRunSlide } from '../../../lib/weekly-run-slide';
+import { collectCompletedWork, collectWeeklyRuns, insertWeeklyRunSlide } from '../../../lib/weekly-run-slide';
 
 /**
  * Weekly project-run slide: a summary of active/upcoming runs inserted as the
@@ -19,7 +19,8 @@ import { collectWeeklyRuns, insertWeeklyRunSlide } from '../../../lib/weekly-run
  * Auth: `Authorization: Bearer <CRON_SECRET>` from Vercel Cron, or a signed-in
  * admin visiting the URL to generate this week's slide by hand. One slide per
  * week, whoever asks first: a later call in the same week finds it and does
- * nothing. `?dry=1` returns the rows that would be drawn without touching the
+ * nothing. An admin can add `?force=1` to delete and rebuild this week's slide
+ * (e.g. after the layout changes). `?dry=1` returns the rows that would be drawn without touching the
  * deck or needing Google credentials.
  */
 export const GET: APIRoute = async ({ request, locals, url }) => {
@@ -36,9 +37,9 @@ export const GET: APIRoute = async ({ request, locals, url }) => {
 
   try {
     if (url.searchParams.get('dry') === '1') {
-      return json({ success: true, dry: true, runs: await collectWeeklyRuns() });
+      return json({ success: true, dry: true, runs: await collectWeeklyRuns(), completed: await collectCompletedWork() });
     }
-    const outcome = await insertWeeklyRunSlide(publicOrigin(publicOrigin(url.origin)));
+    const outcome = await insertWeeklyRunSlide(publicOrigin(publicOrigin(url.origin)), new Date(), viaAdmin && url.searchParams.get('force') === '1');
     console.log(`[weekly-slide] ${outcome.created ? 'created' : 'already had'} ${outcome.slideId} (${outcome.runs} runs)`);
     return json({ success: true, ...outcome });
   } catch (err) {

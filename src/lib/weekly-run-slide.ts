@@ -3,6 +3,7 @@ import { daysBetween, todayInConsortiumTz } from './project-run-deadline';
 import { SITES_NOT_YET_RUNNING } from './project-run-reminders';
 import { runLabel, toProjectRunStatus } from './project-run-status';
 import { getServiceAccountAccessToken, parseServiceAccountKey } from './google-service-account';
+import { normalizeStatus } from './manuscript-status.js';
 
 /**
  * Weekly project-run summary slide.
@@ -39,6 +40,14 @@ export interface WeeklyRunRow {
   pending: string[];
 }
 
+/** Work that finished in the last week, shown under the table so the meeting can celebrate it. */
+export interface CompletedWork {
+  /** Closed runs, already labelled "12 · Title". */
+  runs: string[];
+  /** Newly published manuscripts, "Title" or "Title · Journal". */
+  publications: string[];
+}
+
 export interface WeeklySlideInput {
   slideId: string;
   pageWidth: number; // EMU
@@ -46,6 +55,8 @@ export interface WeeklySlideInput {
   dateLabel: string;
   runs: WeeklyRunRow[];
   trackerUrl: string;
+  /** Omitted or empty -> the celebration block is left off. */
+  completed?: CompletedWork;
 }
 
 /**
@@ -100,27 +111,46 @@ export function pendingCell(r: Pick<WeeklyRunRow, 'status' | 'pending'>): string
   return r.pending.length === 0 ? 'None — all sites done' : r.pending.join(', ');
 }
 
-const EMU_PER_INCH = 914400;
-const BURGUNDY = { red: 0.545, green: 0.082, blue: 0.22 };
-const GRAY = { red: 0.42, green: 0.447, blue: 0.502 };
-const WHITE = { red: 1, green: 1, blue: 1 };
+/** Days of history the "completed" block covers. */
+export const COMPLETED_WINDOW_DAYS = 7;
+const MAX_COMPLETED_ITEMS = 4;
+
+function listWithOverflow(items: string[]): string {
+  const shown = items.slice(0, MAX_COMPLETED_ITEMS).join('; ');
+  const more = items.length - MAX_COMPLETED_ITEMS;
+  return more > 0 ? `${shown}; +${more} more` : shown;
+}
+
+/** The celebration block's text, or null when nothing finished this week. */
+export function completedBlockText(c: CompletedWork | undefined): string | null {
+  if (!c || (c.runs.length === 0 && c.publications.length === 0)) return null;
+  const lines = [`Completed in the last ${COMPLETED_WINDOW_DAYS} days 🎉`];
+  if (c.runs.length > 0) lines.push(`Runs closed (${c.runs.length}): ${listWithOverflow(c.runs)}`);
+  if (c.publications.length > 0) lines.push(`Published (${c.publications.length}): ${listWithOverflow(c.publications)}`);
+  return lines.join('\n');
+}
+
+export const EMU_PER_INCH = 914400;
+export const BURGUNDY = { red: 0.545, green: 0.082, blue: 0.22 };
+export const GRAY = { red: 0.42, green: 0.447, blue: 0.502 };
+export const WHITE = { red: 1, green: 1, blue: 1 };
 const COLUMN_FRACTIONS = [0.06, 0.3, 0.1, 0.14, 0.1, 0.3];
 const HEADERS = ['#', 'Project', 'Status', 'Deadline', 'Sites run', 'Pending sites'];
 
-function emu(v: number) {
+export function emu(v: number) {
   return { magnitude: Math.round(v), unit: 'EMU' };
 }
-function pt(v: number) {
+export function pt(v: number) {
   return { magnitude: v, unit: 'PT' };
 }
-function box(pageObjectId: string, x: number, y: number, w: number, h: number) {
+export function box(pageObjectId: string, x: number, y: number, w: number, h: number) {
   return {
     pageObjectId,
     size: { width: emu(w), height: emu(h) },
     transform: { scaleX: 1, scaleY: 1, translateX: Math.round(x), translateY: Math.round(y), unit: 'EMU' },
   };
 }
-function textBox(id: string, pageObjectId: string, x: number, y: number, w: number, h: number, text: string, style: Record<string, unknown>, fields: string) {
+export function textBox(id: string, pageObjectId: string, x: number, y: number, w: number, h: number, text: string, style: Record<string, unknown>, fields: string) {
   return [
     { createShape: { objectId: id, shapeType: 'TEXT_BOX', elementProperties: box(pageObjectId, x, y, w, h) } },
     { insertText: { objectId: id, insertionIndex: 0, text } },
@@ -136,7 +166,9 @@ export function buildWeeklySlideRequests(i: WeeklySlideInput): Record<string, un
   const titleH = 0.55 * EMU_PER_INCH;
   const footerH = 0.3 * EMU_PER_INCH;
   const bodyTop = margin + titleH + 0.1 * EMU_PER_INCH;
-  const bodyH = i.pageHeight - bodyTop - footerH - margin;
+  const completedText = completedBlockText(i.completed);
+  const completedH = completedText ? 0.85 * EMU_PER_INCH : 0;
+  const bodyH = i.pageHeight - bodyTop - footerH - margin - completedH;
 
   const requests: Record<string, unknown>[] = [
     { createSlide: { objectId: slideId, insertionIndex: 0, slideLayoutReference: { predefinedLayout: 'BLANK' } } },
@@ -222,6 +254,32 @@ export function buildWeeklySlideRequests(i: WeeklySlideInput): Record<string, un
     });
   }
 
+  if (completedText) {
+    const completedId = `${slideId}_completed`;
+    requests.push(
+      ...textBox(
+        completedId,
+        slideId,
+        margin,
+        i.pageHeight - margin - footerH - completedH,
+        width,
+        completedH,
+        completedText,
+        { fontSize: pt(11) },
+        'fontSize',
+      ),
+      // Heading line in burgundy bold.
+      {
+        updateTextStyle: {
+          objectId: completedId,
+          textRange: { type: 'FIXED_RANGE', startIndex: 0, endIndex: completedText.indexOf('\n') },
+          style: { bold: true, foregroundColor: { opaqueColor: { rgbColor: BURGUNDY } } },
+          fields: 'bold,foregroundColor',
+        },
+      },
+    );
+  }
+
   const footer =
     (hidden > 0 ? `+${hidden} more run${hidden === 1 ? '' : 's'} on the tracker. ` : '') +
     `Generated automatically every Thursday from ${i.trackerUrl}`;
@@ -301,6 +359,43 @@ export async function collectWeeklyRuns(now: Date = new Date()): Promise<WeeklyR
   });
 }
 
+/** YYYY-MM-DD, `days` before the given YYYY-MM-DD. */
+function daysBefore(ymd: string, days: number): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - days)).toISOString().slice(0, 10);
+}
+
+/**
+ * Runs closed and manuscripts published in the last COMPLETED_WINDOW_DAYS.
+ * Neither table records when that happened, so updated_at stands in: a later
+ * edit to an old record can bring it back into the window.
+ */
+export async function collectCompletedWork(now: Date = new Date()): Promise<CompletedWork> {
+  const db = getDb();
+  const cutoff = daysBefore(todayInConsortiumTz(now), COMPLETED_WINDOW_DAYS);
+  const runsRes = await db.execute({
+    sql: `SELECT project_number, run_number, title FROM project_runs
+          WHERE status = 'closed' AND updated_at >= ?
+          ORDER BY updated_at DESC`,
+    args: [cutoff],
+  });
+  const msRes = await db.execute({
+    sql: `SELECT title, journal, status FROM manuscripts
+          WHERE status LIKE '%ublished%' AND updated_at >= ?
+          ORDER BY updated_at DESC`,
+    args: [cutoff],
+  });
+  return {
+    runs: (runsRes.rows as any[]).map((r) => {
+      const label = runLabel(r.project_number, r.run_number);
+      return label ? `${label} · ${r.title}` : String(r.title);
+    }),
+    publications: (msRes.rows as any[])
+      .filter((r) => normalizeStatus(r.status).includes('published'))
+      .map((r) => (r.journal ? `${r.title} · ${r.journal}` : String(r.title))),
+  };
+}
+
 export interface WeeklySlideOutcome {
   today: string;
   slideId: string;
@@ -309,7 +404,12 @@ export interface WeeklySlideOutcome {
 }
 
 /** Insert this week's slide at the front of the deck. No-op if this week already has one. */
-export async function insertWeeklyRunSlide(origin: string, now: Date = new Date()): Promise<WeeklySlideOutcome> {
+export async function insertWeeklyRunSlide(
+  origin: string,
+  now: Date = new Date(),
+  /** Replace this week's slide if it already exists (admin regenerate). */
+  force = false,
+): Promise<WeeklySlideOutcome> {
   const presentationId = process.env.WEEKLY_SLIDE_PRESENTATION_ID || import.meta.env.WEEKLY_SLIDE_PRESENTATION_ID;
   if (!presentationId) throw new Error('WEEKLY_SLIDE_PRESENTATION_ID is not configured');
   const key = parseServiceAccountKey(process.env.GOOGLE_SERVICE_ACCOUNT_JSON || import.meta.env.GOOGLE_SERVICE_ACCOUNT_JSON);
@@ -325,7 +425,8 @@ export async function insertWeeklyRunSlide(origin: string, now: Date = new Date(
   const slideId = weeklySlideObjectId(today);
   const existing: string[] = (deck.slides ?? []).map((s: any) => s.objectId as string);
   const runs = await collectWeeklyRuns(now);
-  if (existing.includes(slideId)) return { today, slideId, created: false, runs: runs.length };
+  const replacing = existing.includes(slideId);
+  if (replacing && !force) return { today, slideId, created: false, runs: runs.length };
 
   const requests = buildWeeklySlideRequests({
     slideId,
@@ -334,7 +435,9 @@ export async function insertWeeklyRunSlide(origin: string, now: Date = new Date(
     dateLabel: longDateLabel(today),
     runs,
     trackerUrl: `${origin}/portal/project-runs`,
+    completed: await collectCompletedWork(now),
   });
+  if (replacing) requests.unshift({ deleteObject: { objectId: slideId } });
   const upd = await fetch(`${base}:batchUpdate`, { method: 'POST', headers, body: JSON.stringify({ requests }) });
   if (!upd.ok) {
     const err = (await upd.json().catch(() => ({}))) as any;

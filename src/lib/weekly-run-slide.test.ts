@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_SLIDE_ROWS,
   buildWeeklySlideRequests,
+  completedBlockText,
   deadlineCell,
   longDateLabel,
   pendingCell,
@@ -114,5 +115,28 @@ describe('buildWeeklySlideRequests', () => {
   it('never sends an empty text insert, which the Slides API rejects', () => {
     const reqs = buildWeeklySlideRequests({ ...base, runs: [run({ label: '' })] });
     for (const r of reqs) if (r.insertText) expect((r.insertText as any).text.length).toBeGreaterThan(0);
+  });
+});
+
+describe('completed-work block', () => {
+  it('is omitted when nothing finished', () => {
+    expect(completedBlockText(undefined)).toBeNull();
+    expect(completedBlockText({ runs: [], publications: [] })).toBeNull();
+    const reqs = buildWeeklySlideRequests({ ...base, runs: [run()], completed: { runs: [], publications: [] } });
+    expect(JSON.stringify(reqs)).not.toContain('_completed');
+  });
+
+  it('lists runs and publications with counts and caps long lists', () => {
+    const text = completedBlockText({
+      runs: ['12 · Prone', '13 · Steroids', '14 · A', '15 · B', '16 · C'],
+      publications: ['Sepsis cohort · JAMA'],
+    })!;
+    expect(text).toContain('Runs closed (5): 12 · Prone; 13 · Steroids; 14 · A; 15 · B; +1 more');
+    expect(text).toContain('Published (1): Sepsis cohort · JAMA');
+  });
+
+  it('draws the block on the slide', () => {
+    const reqs = buildWeeklySlideRequests({ ...base, runs: [run()], completed: { runs: ['12 · Prone'], publications: [] } });
+    expect(JSON.stringify(reqs)).toContain('weeklyRuns_20261105_completed');
   });
 });
