@@ -62,6 +62,7 @@
           <li>• <strong>UTC Conversion:</strong> <code class="bg-white/20 px-1 rounded">order_dttm</code>, <code class="bg-white/20 px-1 rounded">collect_dttm</code>, <code class="bg-white/20 px-1 rounded">result_dttm</code> timezone-aware in UTC</li>
           <li>• <strong>LOINC:</strong> populate <code class="bg-white/20 px-1 rounded">lab_loinc_code</code> when the source has it (optional)</li>
           <li>• <strong>Raw names:</strong> keep <code class="bg-white/20 px-1 rounded">fluid_name</code>, <code class="bg-white/20 px-1 rounded">method_name</code>, <code class="bg-white/20 px-1 rounded">organism_name</code> exactly as the EHR reports them</li>
+          <li>• <strong>Empty Strings → Null:</strong> Convert empty or whitespace-only strings in string columns to null (the native null of your language/package, e.g. <code class="bg-white/20 px-1 rounded">NA</code> in R, <code class="bg-white/20 px-1 rounded">NULL</code> in SQL), then summarize missingness. The CLIF DQA flags <code class="bg-white/20 px-1 rounded">''</code> where null is expected</li>
         </ul>
       </div>
     </div>

@@ -92,6 +92,10 @@
           <span class="text-green-300 mr-2">•</span>
           <span><strong>Data Types:</strong> Ensure all variables match data dictionary specifications</span>
         </li>
+        <li class="flex items-start">
+          <span class="text-green-300 mr-2">•</span>
+          <span><strong>Empty Strings → Null:</strong> Convert empty or whitespace-only strings in string columns to null (the native null of your language/package, e.g. <code class="bg-white/20 px-1 rounded">NA</code> in R, <code class="bg-white/20 px-1 rounded">NULL</code> in SQL), then summarize missingness. The CLIF DQA flags <code class="bg-white/20 px-1 rounded">''</code> where null is expected</span>
+        </li>
       </ul>
     </div>
 

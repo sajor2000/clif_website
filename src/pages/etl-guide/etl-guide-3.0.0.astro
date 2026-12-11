@@ -115,6 +115,17 @@ const navigationSections = [
                 </div>
               </div>
             </div>
+
+            <div class="bg-amber-50 p-4 rounded-lg">
+              <h4 class="font-semibold text-amber-800 mb-2">Missing Values (Recommended)</h4>
+              <div class="text-sm text-amber-700">
+                <p class="mb-2">Represent missing values as a true null, not an empty string (<code>''</code>) or whitespace. Joins and Excel/CSV exports often create blanks. Convert them to your language's native null (<code>NA</code> in R, <code>NaN</code>/<code>pd.NA</code> in pandas, <code>NULL</code> in SQL) before writing each CLIF table, then summarize missingness and other aggregates. The CLIF DQA flags empty strings in any string column.</p>
+                <div class="bg-amber-100 p-2 rounded font-mono text-xs space-y-1">
+                  <div>df &lt;- df %&gt;% mutate(across(where(is.character), ~ na_if(trimws(.x), "")))</div>
+                  <div>df = df.replace(r"^\s*$", pd.NA, regex=True)</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
